@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Save the date: Victor &amp; Tolu</title>
+<meta name="theme-color" content="#2f361f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#5e0f33;--plum2:#46091f;--sage:#a8b88c;--cream:#f2dfcb;--olive:#2f361f;--col:min(100vw,calc(100svh*9/16))}
+*{box-sizing:border-box;margin:0}
+body{background:var(--olive);color:var(--cream);font-family:'Jost',system-ui,sans-serif;font-weight:300;line-height:1.5}
+body.locked{overflow:hidden}
+body::before{content:"";position:fixed;inset:-40px;z-index:-1;background:url(poster.jpg) center/cover;filter:blur(36px) brightness(.45) saturate(1.1)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sage);outline-offset:4px}
+
+/* video stage */
+.stage{position:fixed;top:0;left:50%;width:var(--col);height:100svh;transform:translateX(-50%);overflow:hidden;background:var(--olive)}
+.stage video{width:100%;height:100%;object-fit:cover;display:block}
+.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(47,54,31,.6),rgba(70,9,31,.78));opacity:0;transition:opacity 1.4s ease}
+.ended .veil{opacity:1}
+.tap{position:absolute;left:50%;bottom:calc(11% + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:54px;padding:0 28px;border-radius:999px;border:1.5px solid var(--cream);background:rgba(47,54,31,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:18px;font-weight:400;cursor:pointer;white-space:nowrap;animation:pulse 2.4s ease-in-out infinite;transition:opacity .5s}
+.playing .tap,.ended .tap{opacity:0;pointer-events:none;animation:none}
+.snd{position:fixed;right:calc(50% - var(--col)/2 + 16px);top:calc(14px + env(safe-area-inset-top));z-index:5;background:rgba(47,54,31,.55);border:1px solid rgba(242,223,203,.5);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .5s}
+.playing .snd,.ended .snd{opacity:1;pointer-events:auto}
+
+/* invitation */
+.inv{position:relative;z-index:2;min-height:100svh;width:min(100vw,480px);margin:0 auto;padding:max(56px,env(safe-area-inset-top)) 24px max(36px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px;pointer-events:none}
+.ended .inv{pointer-events:auto}
+.rv{opacity:0;transform:translateY(8px);transition:opacity .9s ease,transform .9s ease}
+.ended .rv{opacity:1;transform:none;transition-delay:calc(.3s + var(--d)*.2s)}
+.sd{font-size:17px;letter-spacing:.14em;color:var(--sage);font-weight:400}
+.names{font-family:'Pinyon Script',cursive;font-weight:400;font-size:clamp(68px,20vw,108px);line-height:1.02;display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.names .amp{font-size:.48em;color:var(--sage);line-height:.9}
+.sub{font-size:18px;margin-top:-6px}
+.cal{width:100%;max-width:330px;background:var(--cream);color:var(--plum2);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.cal header{background:var(--plum);color:var(--cream);padding:12px;font-size:17px;letter-spacing:.14em;font-weight:400}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;padding:14px 12px 16px;font-size:15px}
+.g b{font-weight:500;font-size:12px;opacity:.6;padding-bottom:4px}
+.g span{aspect-ratio:1;display:grid;place-items:center;position:relative}
+.g .hit{font-weight:500;color:var(--plum)}
+.hit svg{position:absolute;left:-6px;top:-6px;width:calc(100% + 12px);height:calc(100% + 12px);fill:none;stroke:var(--plum);stroke-width:2.4;stroke-linecap:round}
+.hit path{stroke-dasharray:1;stroke-dashoffset:1}
+.ended .hit path{animation:draw 1.2s ease 2.6s forwards}
+.when{font-size:19px;text-shadow:0 1px 12px rgba(0,0,0,.4)}
+.when strong{font-weight:500;font-size:22px}
+.count{color:var(--sage);font-size:16px;min-height:1.5em}
+
+/* save button + stamp */
+.btn{position:relative;display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 30px;border-radius:999px;background:var(--plum);border:1.5px solid var(--cream);color:var(--cream);text-decoration:none;font-size:18px;font-weight:400;transition:background .3s,transform .2s}
+.btn:hover{background:#7a1944}
+.btn:active{transform:scale(.97)}
+.ic{position:relative;width:22px;height:22px}
+.ic svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--cream);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s}
+.ic .ck{opacity:0}
+.ck path{stroke-dasharray:1;stroke-dashoffset:1}
+.saved .ic .cal-i{opacity:0}
+.saved .ic .ck{opacity:1}
+.saved .ck path{animation:draw .6s ease .9s forwards}
+.stamp{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:var(--sage);border:2px solid var(--cream);color:var(--plum2);display:grid;place-content:center;line-height:1;font-weight:500;pointer-events:none;opacity:0}
+.stamp b{font-size:34px;font-weight:500}.stamp small{font-size:14px;letter-spacing:.12em}
+.stamp::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--sage);opacity:0}
+.saved .stamp{animation:stamp 1.9s cubic-bezier(.2,.8,.2,1) both}
+.saved .stamp::after{animation:ring 1s ease-out .55s both}
+.alt{display:block;margin-top:14px;font-size:15px;color:var(--cream);opacity:.85}
+.replay{background:none;border:0;font-size:14px;opacity:.65;cursor:pointer;text-decoration:underline;text-underline-offset:4px;margin-top:6px}
+
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(242,223,203,.35)}50%{box-shadow:0 0 0 14px rgba(242,223,203,0)}}
+@keyframes stamp{0%{opacity:0;transform:scale(2.6) rotate(-16deg)}30%{opacity:1;transform:scale(.9) rotate(-8deg)}40%{transform:scale(1.06) rotate(-8deg)}50%{transform:scale(1) rotate(-8deg)}80%{opacity:1;transform:scale(1) rotate(-8deg)}100%{opacity:0;transform:scale(1) rotate(-8deg)}}
+@keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2.1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;transition-delay:0s!important;animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+<noscript><style>.rv{opacity:1;transform:none}.tap,.snd{display:none}.veil{opacity:1}.hit path{stroke-dashoffset:0}.inv{pointer-events:auto}</style></noscript>
+</head>
+<body class="locked">
+
+<div class="stage">
+  <video id="v" src="opening.mp4" poster="poster.jpg" playsinline webkit-playsinline preload="auto"></video>
+  <div class="veil"></div>
+  <button class="tap" id="tap" type="button">Tap to open the doors</button>
+</div>
+<button class="snd" id="snd" type="button" aria-label="Turn sound off">Sound on</button>
+
+<main class="inv">
+  <p class="sd rv" style="--d:0">Save the date</p>
+  <h1 class="names rv" style="--d:1"><span>Tolu</span><span class="amp">&amp;</span><span>Victor</span></h1>
+  <p class="sub rv" style="--d:2">are getting married</p>
+
+  <section class="cal rv" style="--d:3" aria-label="March 2027 calendar, the wedding is on the 27th">
+    <header>March 2027</header>
+    <div class="g" id="grid"></div>
+  </section>
+
+  <p class="when rv" style="--d:4"><strong>Saturday, 27 March 2027</strong><br>10:00 AM, Lagos, Nigeria<br>Reception to follow</p>
+  <p class="count rv" style="--d:5" id="count"></p>
+
+  <div class="rv" style="--d:6">
+    <a class="btn" id="save" href="save-the-date.ics">
+      <span class="ic" aria-hidden="true">
+        <svg class="cal-i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <svg class="ck" viewBox="0 0 24 24"><path pathLength="1" d="M4 12.5l5.5 5.5L20 6.5"/></svg>
+      </span>
+      <span id="lab">Save the date</span>
+      <span class="stamp" aria-hidden="true"><b>27</b><small>MAR</small></span>
+    </a>
+    <a class="alt" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Victor+%26+Tolu%27s+Wedding&amp;dates=20270327T090000Z%2F20270327T150000Z&amp;details=Join+us+as+Victor+and+Tolu+celebrate+their+wedding.+Reception+to+follow.&amp;location=Lagos%2C+Nigeria" target="_blank" rel="noopener">Use Google Calendar instead</a>
+  </div>
+  <button class="replay rv" style="--d:7" id="replay" type="button">Replay the opening</button>
+</main>
+
+<script>
+(function(){
+var b=document.body,v=document.getElementById('v'),tap=document.getElementById('tap'),snd=document.getElementById('snd');
+
+/* March 2027 grid, wedding day circled */
+var h='SMTWTFS'.split('').map(function(d){return '<b>'+d+'</b>'}).join('');
+for(var i=0;i<new Date(2027,2,1).getDay();i++)h+='<span></span>';
+for(var d=1;d<=31;d++){
+  h+=d===27?'<span class="hit" aria-label="27 March 2027">27<svg viewBox="0 0 44 44" aria-hidden="true"><path pathLength="1" d="M23 4C34 3 41 12 40 23 39 34 31 41 20 40 9 39 3 31 4 20 5 10 13 5 25 6"/></svg></span>':'<span>'+d+'</span>';
+}
+document.getElementById('grid').innerHTML=h;
+
+/* countdown */
+var n=Math.ceil((new Date(2027,2,27)-new Date())/864e5);
+document.getElementById('count').textContent=n>1?n+' days to go':n===1?'Tomorrow is the day':n===0?'Today is the day':'';
+
+/* opening video */
+var shown=false;
+function reveal(){if(shown)return;shown=true;b.classList.remove('playing');b.classList.add('ended');b.classList.remove('locked')}
+function start(){
+  shown=false;b.classList.remove('ended');b.classList.add('playing','locked');window.scrollTo(0,0);
+  v.currentTime=0;v.muted=false;
+  var p=v.play();
+  if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(reveal)});
+  setSnd();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.pause();reveal()}
+}
+function setSnd(){snd.textContent=v.muted?'Sound off':'Sound on';snd.setAttribute('aria-label',v.muted?'Turn sound on':'Turn sound off')}
+tap.addEventListener('click',start);
+snd.addEventListener('click',function(){v.muted=!v.muted;setSnd()});
+v.addEventListener('timeupdate',function(){if(v.duration&&v.currentTime>v.duration-0.9)reveal()});
+v.addEventListener('ended',reveal);
+document.getElementById('replay').addEventListener('click',start);
+
+/* save: the link itself opens the calendar; this only plays the stamp + checkmark */
+var s=document.getElementById('save'),lab=document.getElementById('lab'),t;
+s.addEventListener('click',function(){
+  s.classList.remove('saved');void s.offsetWidth;s.classList.add('saved');
+  lab.textContent='Saved';clearTimeout(t);
+  t=setTimeout(function(){s.classList.remove('saved');lab.textContent='Save the date'},4200);
+});
+})();
+</script>
+</body>
+</html>
